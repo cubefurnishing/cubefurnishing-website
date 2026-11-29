@@ -116,6 +116,7 @@ const ed=v=>v!==undefined&&v!==null&&v!=='';
 let W=null;try{W=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(W)||!W.length)W=[{w:'',h:'',t:'roller',o:'manual',pl:'0'}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}};
+try{const q=new URLSearchParams(location.search),qt=q.get('t'),qo=q.get('o');if(qt&&T.some(t=>t[0]===qt)){let x=W.find(x=>!num(x.w)&&!num(x.h));if(!x){x={w:'',h:'',t:'roller',o:'manual',pl:'0'};W.push(x)}x.t=qt;delete x.p;x.o=qo==='motor'&&TY(qt)[3]?'motor':'manual';save();history.replaceState(null,'',location.pathname)}}catch(e){}
 
 function price(x){
   const w=num(x.w),h=num(x.h);if(!w||!h)return null;

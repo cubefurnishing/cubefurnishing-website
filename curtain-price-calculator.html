@@ -105,6 +105,7 @@ const LN={'':'no lining',satin:'satin lining',blackout:'blackout lining'};
 let W=null;try{W=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(W)||!W.length)W=[{w:'',h:'',p:'',t:'curtain',l:''}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}};
+try{const q=new URLSearchParams(location.search),qt=q.get('t'),qo=q.get('o');if(qt==='roman'||qo==='motor'){let x=W.find(x=>!num(x.w)&&!num(x.h));if(!x){x={w:'',h:'',p:'',t:'curtain',l:''};W.push(x)}if(qt==='roman'){x.t='roman';x.o='manual'}else{x.t='curtain';x.o='motor'}save();history.replaceState(null,'',location.pathname)}}catch(e){}
 
 function price(x){
   const w=num(x.w),h=num(x.h),p=num(x.p);if(!w||!h||!p)return 0;
