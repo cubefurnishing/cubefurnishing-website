@@ -36,6 +36,7 @@
 .slip ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .slip li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14);font-size:.95rem}
 .slip li b{color:var(--onb);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slip .ord{background:transparent!important;border-color:#f39a5b!important;color:#fff!important;min-height:48px!important}
 .slip .btn{width:100%;background:var(--accent);border-color:var(--accent);color:#fff;min-height:52px;font-size:1rem}
 .inc{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-left:4px solid #f39a5b;padding:12px 14px}.inc b{display:block;color:var(--onb);font-size:.95rem;margin-bottom:8px}.inc ul{display:flex;flex-wrap:wrap;gap:6px}.inc li{border:0;padding:4px 10px;background:rgba(255,255,255,.12);color:var(--onb);font-size:.86rem;border-radius:999px}.inc li:before{content:"✓ ";color:#f39a5b;font-weight:700}
 .slip ul.notes{gap:6px}.notes li{border:0;padding:0 0 0 16px;position:relative;font-size:.86rem;line-height:1.5;display:block}.notes li:before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:#f39a5b}.notes b{color:var(--onb)}
@@ -69,7 +70,7 @@
   <div class="label">Your estimate</div>
   <div class="total" id="total">₹0</div>
   <ul id="list"></ul>
-  <a class="btn" id="send" href="https://wa.me/919727596969">Send this estimate on WhatsApp</a>
+  <a class="btn" id="send" href="https://wa.me/919727596969">Send this estimate on WhatsApp</a><a class="btn ghost ord" href="/order#from-curtains">Turn this into an order</a>
   <div class="inc"><b>Price includes</b><ul id="incl"><li>Fabric</li><li>Stitching and channel</li><li>Fitting</li></ul></div>
   <ul class="notes"><li>You select the fabric as per your needs.</li><li>This is an estimate. The final price is confirmed after we measure your windows.</li><li id="motnote" hidden>Motor from ₹6,000 per window; the final motor price depends on the model you choose.</li><li><b>GST extra as applicable.</b> GSTIN 24AIGPJ8051J1Z7</li></ul>
 </aside>
@@ -94,10 +95,11 @@
 <p>Cube Furnishing, <a href="https://maps.google.com/?cid=15455004881773516316">FF-117, K P Landmark, Vasna-Bhayli Main Road, Vadodara 391410, Gujarat</a><br>Phone and WhatsApp: <a href="tel:+919727596969">+91 97275 96969</a> | <a href="mailto:info@cubefurnishing.com">info@cubefurnishing.com</a><br>Open Monday to Saturday 9:30 AM to 8:00 PM, Sunday 9:30 AM to 1:30 PM</p>
 <p><a href="/areas/">Areas we serve</a> | <a href="/how-to-measure">How to measure</a> | <a href="/privacy">Privacy Policy</a> | © 2026 Cube Furnishing, Vadodara</p>
 <div class="fb"><p class="legal">GSTIN: 24AIGPJ8051J1Z7 · Udyam (MSME) Reg. No.: UDYAM-GJ-24-0066090</p><p><a class="rv" href="https://g.page/r/CRzWCUwONXvWEBM/review" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#f4b400" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>Review us on Google</a></p></div></div></footer>
+<script src="/cube-rates.js"></script>
 <script>
 {
 /* Shop rates (same as the Cube Quote app). Change here to update the website calculator. */
-const RATE={fw:54,full:2.7,sa:100,bo:180,st:300,ins:250,rs:150,rpw:48,rha:14,hem:12,stm:650,motor:6000,insm:1000};
+const RATE=CUBE.CURTAIN;   // rates live in /cube-rates.js (shared with the blinds calculator and the order form)
 const isMot=x=>x.t!=='roman'&&x.o==='motor';
 const KEY='cube-cpc1';
 const $=id=>document.getElementById(id);
@@ -109,15 +111,7 @@ if(!Array.isArray(W)||!W.length)W=[{w:'',h:'',p:'',t:'curtain',l:''}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}};
 try{const q=new URLSearchParams(location.search),qt=q.get('t'),qo=q.get('o');if(qt==='roman'||qo==='motor'){let x=W.find(x=>!num(x.w)&&!num(x.h));if(!x){x={w:'',h:'',p:'',t:'curtain',l:''};W.push(x)}if(qt==='roman'){x.t='roman';x.o='manual'}else{x.t='curtain';x.o='motor'}save();history.replaceState(null,'',location.pathname)}}catch(e){}
 
-function price(x){
-  const w=num(x.w),h=num(x.h),p=num(x.p);if(!w||!h||!p)return 0;
-  let panels,cut,make;
-  if(x.t==='roman'){panels=Math.ceil(w/RATE.rpw);cut=panels*(h+RATE.rha);make=Math.ceil(w*h/144)*RATE.rs}
-  else{panels=Math.ceil(w*RATE.full/RATE.fw);cut=panels*(h+RATE.hem);make=Math.ceil(w/12)*(isMot(x)?RATE.stm:RATE.st)}
-  const m=Math.ceil(cut*0.0254*2)/2;
-  const lin=x.l==='satin'?m*RATE.sa:x.l==='blackout'?m*RATE.bo:0;
-  return m*p+lin+make+(isMot(x)?RATE.motor+RATE.insm:RATE.ins);
-}
+const price=x=>CUBE.curtainPrice(x);
 const seg=(i,key,opts,val)=>`<div class="seg" role="group">${opts.map(o=>`<button type="button" data-i="${i}" data-s="${key}" data-v="${o[0]}" aria-pressed="${val===o[0]}">${o[1]}</button>`).join('')}</div>`;
 function draw(){
   $('wins').innerHTML=W.map((x,i)=>`<div class="win">

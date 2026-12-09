@@ -36,6 +36,7 @@
 .slip ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .slip li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14);font-size:.95rem}
 .slip li b{color:var(--onb);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slip .ord{background:transparent!important;border-color:#f39a5b!important;color:#fff!important;min-height:48px!important}
 .slip .btn{width:100%;background:var(--accent);border-color:var(--accent);color:#fff;min-height:52px;font-size:1rem}
 .inc{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-left:4px solid #f39a5b;padding:12px 14px}.inc b{display:block;color:var(--onb);font-size:.95rem;margin-bottom:8px}.inc ul{display:flex;flex-wrap:wrap;gap:6px}.inc li{border:0;padding:4px 10px;background:rgba(255,255,255,.12);color:var(--onb);font-size:.86rem;border-radius:999px}.inc li:before{content:"✓ ";color:#f39a5b;font-weight:700}
 .slip ul.notes{gap:6px}.notes li{border:0;padding:0 0 0 16px;position:relative;font-size:.86rem;line-height:1.5;display:block}.notes li:before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:#f39a5b}.notes b{color:var(--onb)}
@@ -75,7 +76,7 @@
   <div class="label">Your estimate</div>
   <div class="total" id="total">₹0</div>
   <ul id="list"></ul>
-  <a class="btn" id="send" href="https://wa.me/919727596969">Send this estimate on WhatsApp</a>
+  <a class="btn" id="send" href="https://wa.me/919727596969">Send this estimate on WhatsApp</a><a class="btn ghost ord" href="/order#from-blinds">Turn this into an order</a>
   <div class="inc"><b>Price includes</b><ul id="incl"><li>Blind</li><li>Fitting</li></ul></div>
   <ul class="notes"><li>This is an estimate. The final price is confirmed after we measure your windows.</li><li id="motnote" hidden>Motor prices are starting prices; the final motor price depends on the model you choose.</li><li><b>GST 18% extra as applicable.</b> GSTIN 24AIGPJ8051J1Z7</li></ul>
 </aside>
@@ -101,13 +102,13 @@
 <p>Cube Furnishing, <a href="https://maps.google.com/?cid=15455004881773516316">FF-117, K P Landmark, Vasna-Bhayli Main Road, Vadodara 391410, Gujarat</a><br>Phone and WhatsApp: <a href="tel:+919727596969">+91 97275 96969</a> | <a href="mailto:info@cubefurnishing.com">info@cubefurnishing.com</a><br>Open Monday to Saturday 9:30 AM to 8:00 PM, Sunday 9:30 AM to 1:30 PM</p>
 <p><a href="/areas/">Areas we serve</a> | <a href="/how-to-measure">How to measure</a> | <a href="/privacy">Privacy Policy</a> | © 2026 Cube Furnishing, Vadodara</p>
 <div class="fb"><p class="legal">GSTIN: 24AIGPJ8051J1Z7 · Udyam (MSME) Reg. No.: UDYAM-GJ-24-0066090</p><p><a class="rv" href="https://g.page/r/CRzWCUwONXvWEBM/review" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#f4b400" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>Review us on Google</a></p></div></div></footer>
+<script src="/cube-rates.js"></script>
 <script>
 {
 /* Shop rates (same as the Cube Quote app). Change here to update the website calculator.
    Blind rates are starting prices per sq ft; the customer can change the rate per window. */
-const T=[['roller','Roller blinds',80,'m1',1],['printed','Roller blinds – customized printed',170,'m1',1],['zebra','Zebra blinds',150,'m1',0],['wooden','Wooden blinds',250,'m2',0],
- ['honey','Honeycomb blinds',375,'m2',0],['venetian','Venetian blinds',150,'',0],['roman','Roman blinds',360,'',0],['triple','Shangri-La (triple shade) blinds',250,'m1',0],['vertiduo','Vertiduo curtains',500,'m3',0]];
-const RATE={pelmet:40,m1:6500,m2:12000,m3:14000,ins:250,insm:800,min:12,gst:18};
+const T=CUBE.BLIND_TYPES;   // rates live in /cube-rates.js (shared with the curtain calculator and the order form)
+const RATE=CUBE.BLIND;
 const KEY='cube-bpc1';
 const $=id=>document.getElementById(id);
 const num=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
@@ -120,14 +121,7 @@ if(!Array.isArray(W)||!W.length)W=[{w:'',h:'',t:'roller',o:'manual',pl:'0'}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}};
 try{const q=new URLSearchParams(location.search),qt=q.get('t'),qo=q.get('o');if(qt&&T.some(t=>t[0]===qt)){let x=W.find(x=>!num(x.w)&&!num(x.h));if(!x){x={w:'',h:'',t:'roller',o:'manual',pl:'0'};W.push(x)}x.t=qt;delete x.p;x.o=qo==='motor'&&TY(qt)[3]?'motor':'manual';save();history.replaceState(null,'',location.pathname)}}catch(e){}
 
-function price(x){
-  const w=num(x.w),h=num(x.h);if(!w||!h)return null;
-  const ty=TY(x.t),mot=!!ty[3]&&x.o==='motor',pl=!!ty[4]&&x.pl==='1';
-  const area=w*h/144,sq=Math.max(Math.ceil(+(area*4).toFixed(6))/4,RATE.min);
-  const rate=ed(x.p)?num(x.p):ty[2];
-  const blind=sq*rate,pel=pl?sq*RATE.pelmet:0,motor=mot?RATE[ty[3]]:0,fit=mot?RATE.insm:RATE.ins;
-  return{ty,mot,pl,sq,rate,blind,pel,motor,fit,tot:blind+pel+motor+fit};
-}
+const price=x=>CUBE.blindPrice(x);
 const seg=(i,key,opts,val,dis)=>`<div class="seg" role="group">${opts.map(o=>`<button type="button" data-i="${i}" data-s="${key}" data-v="${o[0]}" aria-pressed="${val===o[0]}"${dis&&o[0]!==opts[0][0]?' disabled':''}>${o[1]}</button>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function draw(){
