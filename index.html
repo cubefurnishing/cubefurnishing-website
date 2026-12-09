@@ -536,7 +536,7 @@ const saveList=()=>{try{localStorage.setItem('cube-list',JSON.stringify(list))}c
 const src=p=>p.similar?IMG+p.similar+'.jpg':IMG+(p.slug==='monsoon-pvc-blinds'?'blinds':CATS[p.c][2])+'/'+(p.slug==='roman-curtains'?'curtain-designs':p.slug)+'.jpg';
 
 CATS.forEach((c,i)=>{const b=document.createElement('button');b.className='cat';b.type='button';b.innerHTML=`<div class="pic"></div><div class="t"><h3>${c[1]}</h3><small>${P.filter(p=>p.c===i).length} products. ${c[3]}</small></div>`;
- pic(b.querySelector('.pic'),CATART[i],c[0],tb(i===6?IMG+'blinds/monsoon-pvc-blinds.jpg':i===7?IMG+'gbp-pleated-mosquito-net.jpg':'images/category-'+({0:'curtains',1:'blinds',2:'wallpaper',3:'sofa',4:'mattress',5:'flooring'})[i]+'.jpg'),c[1]);
+ pic(b.querySelector('.pic'),CATART[i],c[0],tb(i===6?IMG+'blinds/monsoon-pvc-blinds-photo.jpg':i===7?IMG+'gbp-pleated-mosquito-net.jpg':'images/category-'+({0:'curtains',1:'blinds',2:'wallpaper',3:'sofa',4:'mattress',5:'flooring'})[i]+'.jpg'),c[1]);
  b.onclick=()=>{setCat(i);$('#products').scrollIntoView()};$('#cats').append(b)});
 function tabs(){const t=$('#tabs');t.innerHTML='';[...CATS.map((c,i)=>[i,c[1],P.filter(p=>p.c===i).length])].forEach(([i,n,k])=>{const b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('aria-pressed',i===cat&&!$('#q').value.trim());b.innerHTML=`${n}<em>${k}</em>`;b.onclick=()=>setCat(i);t.append(b);})}
 function setCat(i){cat=i;pg=1;$('#q').value=$('#hq').value='';const dq=$('#dq');if(dq)dq.value='';try{history.replaceState(null,'','#'+CATS[i][0])}catch(e){}tabs();render()}
