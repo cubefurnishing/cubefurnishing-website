@@ -532,6 +532,7 @@ let tm;function toast(t){if($('#dlg').open)return;$('#tt').textContent=t;$('#toa
 function toggle(p){const on=list.includes(p.slug);list=on?list.filter(s=>s!==p.slug):[...list,p.slug];saveList();syncList();render();steps();toast(on?p.name+' removed from your list':p.name+' added to your list')}
 function render(){const q=$('#q').value.trim().toLowerCase();const key=cat+'|'+q;if(key!==lastKey){lastKey=key;pg=1;tabs()}
  let r=P.filter(p=>q?(p.name+' '+p.desc+' '+CATS[p.c][1]).toLowerCase().includes(q):p.c===cat);
+ if(!q&&r.length>PER){r.forEach(p=>{if(p.rk===undefined)p.rk=Math.random()});r.sort((a,b)=>a.rk-b.rk)}
  const pages=Math.max(1,Math.ceil(r.length/PER));if(pg>pages)pg=pages;const st=(pg-1)*PER,all=r.length;r=r.slice(st,st+PER);
  $('#flnote').hidden=!!q||cat!==5;$('#crumbcat').textContent=q?' / Search results':' / '+CATS[cat][1];$('#count').textContent=all?`Showing ${st+1}–${st+r.length} of ${all} ${q?'products matching “'+$('#q').value.trim()+'”':'products in '+CATS[cat][1]}`:'';pager(pages);const g=$('#grid');g.innerHTML='';
  if(!r.length){g.innerHTML='<p class="empty" style="grid-column:1/-1">No products match that search. Try a shorter word, or call us and we will help you find it.</p>'}
