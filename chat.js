@@ -154,8 +154,10 @@ async function answer(q){
       return say((r?r+' ':'')+(f?f[1]:'Send your sizes on WhatsApp for a quote.'),pchips(ctx,'',SLUGRATE[ctx[0]]?[CALC[1]]:ctx[2]==='curtains-drapes'?[CALC[0]]:[]),'product_price')}
     if(ctx[7]&&rest.some(w=>['design','colours','option','pattern','choice','variety','collection'].includes(w)))return say(designText(ctx),pchips(ctx,'',[L('See the designs','/products/'+ctx[0]+'#designs')]),'product_designs');
   }
-  const cf=ctx&&rest.length?faqScore([...ctx[6],...(ctx[5]||[]).map(t=>[t,t])],rest,own,0):null;
-  const gf=faqScore(IDX?IDX.g:[],words,new Set(),2);
+  const cf=ctx&&rest.length?faqScore([...ctx[6],...(ctx[0]==='glass-film-window-film'?[]:(IDX.c&&IDX.c[ctx[2]])||[]),...(ctx[5]||[]).map(t=>[t,t])],rest,own,0):null;
+  const CN={'curtains-drapes':'Curtains & Drapes','blinds-shades':'Blinds & Shades','wallpaper':'Wallpaper','flooring-carpets':'Flooring & Carpets','mattresses':'Mattresses','sofa-upholstery':'Sofa & Upholstery','mosquito-nets-partitions':'Mosquito nets','outdoor-blinds':'Outdoor blinds'};
+  const GC=IDX&&IDX.c?Object.entries(IDX.c).flatMap(([k,v])=>v.map(f=>['/collections/'+k,CN[k]||k,f[0],f[1]])):[];
+  const gf=faqScore(IDX?[...IDX.g,...GC]:[],words,new Set(),2);
   const cs=cf?cf.s+(named?0.4:0.2):0,gs=gf?gf.s:0;
   const keepTopic=x&&['time','addr','offer','contact','pay','hi','thanks','area','warranty'].includes(x.id);
   if(!keepTopic&&cs>=0.75&&cs>=gs)return say(cf.f[1],pchips(ctx,q),'product_faq');
