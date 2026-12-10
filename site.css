@@ -83,3 +83,11 @@ footer .legal{font-size:.85rem;opacity:.85;margin-top:6px}
 .dzmore{display:block;width:100%;margin:0 0 14px;padding:12px;border:1px solid var(--peacock);background:var(--surface);color:var(--peacock);font:600 .95rem var(--body);cursor:pointer;border-radius:6px}
 .dzmore:hover{background:var(--peacock);color:var(--on)}
 @media (max-width:700px){.dznav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-inline:-16px;padding-inline:16px;scrollbar-width:thin}}
+.steps ol{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:st}
+.steps li{counter-increment:st;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:46px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.steps li::before{content:counter(st);position:absolute;top:14px;left:16px;width:24px;height:24px;border-radius:50%;background:var(--peacock);color:var(--on);font:700 .85rem/24px var(--display);text-align:center}
+.steps li b{font-family:var(--display);color:var(--peacock);font-size:1.02rem}
+.steps li p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45;flex:1}
+.steps li a{color:var(--peacock);font-weight:600;font-size:.92rem}
+@media(max-width:900px){.steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps ol{grid-template-columns:minmax(0,1fr)}}
