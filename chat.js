@@ -12,7 +12,7 @@ const WAQ=q=>L('Ask on WhatsApp',wa(q),1);
 const T=[
 {id:'hi',k:['hi','hello','hey','namaste','namaskar','kem cho','good morning','good evening','jai shree krishna','hii'],a:'Hello! How can we help you today? Tap a topic below or type your question.',menu:1},
 {id:'thanks',k:['thank','thanks','thx','dhanyavad','aabhar','ok thanks','great'],a:'You\'re welcome! If you need anything else, just ask here or message us on WhatsApp.',b:[WAQ('I have a question.')]},
-{id:'install',w:2,k:['install','installation','fitting','fit kar','lagana','lagwana','lagavu','fitting charge','installation charge'],a:'Installation is charged separately. Our price calculators already include an approximate installation cost in the estimate, so you can see a rough total.',b:[...CALC,WAQ('I want to know about installation.')]},
+{id:'install',w:2,k:['install','installation','fitting','fit kar','lagana','lagwana','lagavu','fitting charge','installation charge'],a:'Installation is charged separately. Our price calculators already include an approximate installation cost in the estimate, so you can see a rough total.',b:[L('Curtain & blinds installation','/services/curtain-blinds-installation'),L('Wallpaper installation','/services/wallpaper-installation'),L('Flooring installation','/services/flooring-installation'),...CALC,WAQ('I want to know about installation.')]},
 {id:'measure',w:2,k:['measure','measurement','naap','nap','maap','map lena','site visit','home visit','visit my home','visit home','come to my','ghar aa','ghare aav','visit kar','inspection'],a:'Usually you first visit our showroom to choose fabrics and designs, then our team visits your home or office to take exact measurements. You can book the measurement visit online in a minute, or measure the windows yourself with our simple guide.',b:[L('Book a measurement visit','/book-measurement-visit'),L('How to measure','/how-to-measure'),L('Book on WhatsApp',wa('I would like to book a measurement visit.'),1),L('Showroom address','#addr')]},
 {id:'days',w:2,k:['how many days','how long','kitne din','ketla divas','ketla din','delivery time','when ready','how much time','kitna time','ketlo time','ketlo samay','kab tak','kab milega','ready','time lagega','time lage','days'],a:'Curtains and blinds usually take about 7 to 15 days, depending on fabric availability and the work involved. Ask us on WhatsApp for the time for your order.',b:[WAQ('How many days will my order take?')]},
 {id:'warranty',w:2,k:['warranty','warrenty','guarantee','garanti','guaranty'],a:'Manual curtain tracks come with a lifetime warranty. Motors carry a 5-year warranty and are made in India. Other motorized parts are covered depending on usage.',b:[L('Motorized curtains','/products/motorized-curtains'),L('Motorized blinds','/products/motorized-blinds')]},
@@ -23,7 +23,9 @@ const T=[
 {id:'tour',w:1.5,k:['showroom photo','showroom photos','showroom video','showroom videos','showroom tour','tour','inside','inside showroom','see showroom','show room photo','photos of showroom','video of showroom'],a:'Take a look inside our Vasna-Bhayli showroom: photos and short videos of our curtain fabrics, blinds, sofa fabrics, wallpaper and flooring collections.',b:[L('Showroom photos and videos','/#showroom'),L('Get directions',MAP,1),L('Book a visit on WhatsApp',wa('I would like to visit your showroom.'),1)]},
 {id:'addr',k:['address','where','location','located','showroom','shop','store','kaha','kahan','kya che','kya chhe','kyan','map','directions','route','reach'],a:'Our showroom is at FF-117, K P Landmark, Vasna-Bhayli Main Road, Vadodara 391410, Gujarat.',b:[L('Open in Google Maps',MAP,1),L('Showroom timings','#time'),L('Showroom photos and videos','/#showroom'),L('Call us','tel:'+TEL,1)]},
 {id:'area',k:['area','areas','serve','service area','deliver to','do you come','available in','outside vadodara','city','bharuch','anand','nadiad','halol','godhra','dahej','ankleshwar','padra','karjan','dabhoi','savli','vasad','khambhat','rajpipla','kevadia','gotri','alkapuri','akota','manjalpur','sevasi','bhayli','vasna','sama','harni','gorwa','makarpura','tandalja','atladara','karelibaug','subhanpura','fatehgunj','waghodia'],a:'We serve all of Vadodara, including Bhayli, Vasna-Bhayli, Gotri, Sevasi, Alkapuri, Akota, Manjalpur, Sama and more, plus towns within about 100 km such as Bharuch, Ankleshwar, Anand, Nadiad, Halol, Godhra, Padra and Dabhoi.',b:[L('See all areas','/areas/'),WAQ('Do you serve my area? My area is: ')]},
-{id:'commercial',w:1.5,k:['office','hotel','hospital','cafe','restaurant','gym','school','commercial','project','bulk','corporate','clinic','showroom project','builder'],a:'Yes, we furnish offices, hotels, cafes, restaurants, gyms and hospitals too, with blinds, curtains, wallpaper and specialised flooring.',b:[L('See our work','/our-work'),L('Discuss a project on WhatsApp',wa('I have a commercial project.'),1)]},
+{id:'styles',w:1.6,k:['curtain style','curtain styles','pleat','pleats','eyelet','ripple','wave curtain','pinch pleat','box pleat','tab top','rod pocket','stitching style','silai'],a:'We stitch Arabian / 3 pleat, pinch pleat, eyelet, ripple (wave), box pleat, rod pocket, tab top and Roman curtains, plus sheer-with-main double curtains and motorized curtains. See each style with what it suits.',b:[L('Curtain styles','/services/curtain-styles'),CALC[0]]},
+{id:'about',k:['about','about you','who are you','company','owner','mission','since when','history'],a:'Cube Furnishing has furnished Vadodara homes and businesses since 2008, from our showroom on Vasna-Bhayli Main Road, with 2,500+ happy customers.',b:[L('About us','/about'),L('Our services','/services/')]},
+{id:'commercial',w:1.5,k:['office','hotel','hospital','cafe','restaurant','gym','school','commercial','project','bulk','corporate','clinic','showroom project','builder'],a:'Yes, we furnish offices, hotels, cafes, restaurants, gyms and hospitals too, with blinds, curtains, wallpaper and specialised flooring.',b:[L('Office furnishing','/services/office-furnishing'),L('Hotel, restaurant & café','/services/hotel-restaurant-furnishing'),L('Hospital furnishing','/services/hospital-furnishing'),L('See our work','/our-work'),L('Discuss a project on WhatsApp',wa('I have a commercial project.'),1)]},
 {id:'sleepwell',k:['sleepwell','sleep well'],a:'Yes, Cube Furnishing is an authorised Sleepwell dealer in Vadodara. We also offer coir, latex, orthopedic, foam and spring mattresses.',b:[L('See mattresses','/collections/mattresses')]},
 {id:'motor',k:['motor','motorized','motorised','remote','automatic','alexa','smart','app control','wifi'],a:'We fit motorized curtains and blinds with remote, mobile app, Wi-Fi and Alexa control. Motors carry a 5-year warranty and are made in India.',b:[L('Motorized curtains','/products/motorized-curtains'),L('Motorized blinds','/products/motorized-blinds')]},
 {id:'outdoor',k:['outdoor','balcony','terrace','pvc','bamboo','rain','monsoon','sun shade','chik','chick','pergola','zip screen','sit out','sitout'],a:'For balconies, terraces and sit-outs we make outdoor PVC blinds, monsoon PVC blinds, zip screen blinds, pergola shades, outdoor bamboo blinds and chick (bamboo chik) blinds, to keep out sun, rain and dust.',b:[L('See outdoor blinds','/collections/outdoor-blinds'),L('Chick blinds','/products/chick-blinds'),L('Monsoon PVC blinds','/products/monsoon-pvc-blinds'),L('Zip screen blinds','/products/zip-screen-blinds')]},
@@ -167,10 +169,19 @@ async function answer(q){
   reply(x,q,generic?[]:ps);
 }
 /* ---------- interface ---------- */
-const css=`.cfc-btn{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 14px;border-radius:999px;border:2px solid #fff;background:#4a1c56;color:#fff;font:700 .95rem/1.1 "Figtree","Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(36,19,41,.38)}
-.cfc-btn:hover{background:#5d2a6b}.cfc-btn:focus-visible,.cfc-p button:focus-visible,.cfc-p a:focus-visible,.cfc-p input:focus-visible{outline:3px solid #f0a35e;outline-offset:2px}
+const css=`.cfab{display:none!important}
+.cfc-btn .cfx-i2{display:none}.cfc-btn.on .cfx-i1{display:none}.cfc-btn.on .cfx-i2{display:block}.cfc-btn.on{background:#4a1c56}.cfc-btn:hover{filter:brightness(.95)}
+.cfx-m{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:31;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 170px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(36,19,41,.3),0 0 0 1px rgba(36,19,41,.08);padding:8px;font:500 1rem/1.2 "Figtree","Segoe UI",system-ui,sans-serif;animation:cfxin .16s ease-out}
+@keyframes cfxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cfx-m[hidden]{display:none}
+.cfx-t{margin:6px 10px 6px;font-weight:700;color:#4a1c56;font-size:.95rem}
+.cfx-m a{display:flex;align-items:center;gap:14px;padding:11px 10px;border-radius:8px;color:#2b1a33;text-decoration:none;min-height:44px}
+.cfx-m a:hover,.cfx-m a:focus-visible{background:#f6efe6;outline:none}
+.cfx-m svg{width:26px;height:26px;flex:none;color:#4a1c56}
+.cfc-btn{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 14px;border-radius:999px;border:2px solid #fff;background:#e2531f;color:#fff;font:700 1rem/1.1 "Figtree","Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(36,19,41,.38)}
+.cfc-btn:hover{background:#c9461a}.cfc-btn:focus-visible,.cfc-p button:focus-visible,.cfc-p a:focus-visible,.cfc-p input:focus-visible{outline:3px solid #f0a35e;outline-offset:2px}
 .cfc-btn svg{width:24px;height:24px;flex:none}
-.cfc-p{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:31;width:min(380px,calc(100vw - 36px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:#faf7f2;color:#241329;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(36,19,41,.35),0 0 0 1px rgba(36,19,41,.08);font:15px/1.45 "Figtree","Segoe UI",system-ui,sans-serif}
+.cfc-p{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:31;width:min(380px,calc(100vw - 36px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:#faf7f2;color:#241329;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(36,19,41,.35),0 0 0 1px rgba(36,19,41,.08);font:15px/1.45 "Figtree","Segoe UI",system-ui,sans-serif}
 .cfc-p[hidden]{display:none}
 .cfc-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:#2b1231;color:#fff}
 .cfc-h b{display:block;font:600 1rem/1.2 "Poppins","Segoe UI",system-ui,sans-serif}.cfc-h small{display:block;color:#e2d3e8;font-size:.78rem}
@@ -187,23 +198,38 @@ const css=`.cfc-btn{position:fixed;left:calc(18px + env(safe-area-inset-left,0px
 .cfc-f input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #cfc3d4;border-radius:10px;font:16px "Figtree","Segoe UI",system-ui,sans-serif;color:#241329;background:#fff}
 .cfc-f button{min-width:64px;min-height:44px;border:0;border-radius:10px;background:#4a1c56;color:#fff;font:700 .9rem "Figtree","Segoe UI",system-ui,sans-serif;cursor:pointer}
 .cfc-note{padding:0 12px 8px;background:#fff;color:#5f5266;font-size:.72rem}
-@media(max-width:720px){.cfc-btn{min-height:0;width:56px;height:56px;padding:0;justify-content:center;left:calc(14px + env(safe-area-inset-left,0px))}.cfc-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:720px){.cfc-btn{min-height:0;width:60px;height:60px;padding:0;justify-content:center;right:calc(14px + env(safe-area-inset-right,0px))}.cfc-btn span{display:none}.cfx-m{right:calc(14px + env(safe-area-inset-right,0px))}.cfc-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .cfc-p{left:0;right:0;bottom:0;width:100%;height:min(88vh,640px);border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
 @media(prefers-reduced-motion:no-preference){.cfc-p:not([hidden]){animation:cfcin .18s ease-out}@keyframes cfcin{from{opacity:0;transform:translateY(12px)}}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>';
-const btn=document.createElement('button');btn.type='button';btn.className='cfc-btn';btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');btn.innerHTML=ICON+'<span>Chat with us</span>';
+const btn=document.createElement('button');btn.type='button';btn.className='cfc-btn';btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');btn.innerHTML='<svg class="cfx-i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><svg class="cfx-i2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Contact us</span>';btn.setAttribute('aria-label','Contact us');btn.setAttribute('aria-haspopup','menu');
 const p=document.createElement('div');p.className='cfc-p';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-label','Chat with Cube Furnishing');
 p.innerHTML='<div class="cfc-h"><div><b>Cube Furnishing</b><small>Quick answers · team on WhatsApp</small></div><button type="button" class="cfc-x" aria-label="Close chat">×</button></div><div class="cfc-log" role="log" aria-live="polite"></div><form class="cfc-f"><input type="text" aria-label="Type your question" placeholder="Type your question…" autocomplete="off" maxlength="300"><button type="submit">Send</button></form><div class="cfc-note">Automatic answers. For an exact quote, message us on WhatsApp.</div>';
-document.body.append(btn,p);
+const WAN='919727596969',wq=t=>'https://wa.me/'+WAN+'?text='+encodeURIComponent(t);
+const MI=[['WhatsApp',wq('Hello Cube Furnishing, I would like to know more.'),'M3 21l1.7-5A8.5 8.5 0 1 1 12 20.5a8.4 8.4 0 0 1-4-1z|M9 8.5c0 3 2.5 6 6 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.5-2.6l.8-1-1-2z','whatsapp_click','#128c4a'],
+['Call now','tel:+919727596969','M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2','call_click'],
+['Request a callback',wq('Hello Cube Furnishing, please call me back. My name is '),'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2|M15 3h6v6|M21 3l-6 6','callback_click'],
+['Chat with us','#chat','M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z|M8.5 11h.01M12 11h.01M15.5 11h.01','chat_open'],
+['Email us','mailto:info@cubefurnishing.com','M3 5h18v14H3z|M3 6l9 7 9-7','email_click'],
+['Curtain price calculator','/curtain-price-calculator','M4 3h16v18H4z|M8 7h8|M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01','calc_click'],
+['Blinds price calculator','/blinds-price-calculator','M3 3.5h18|M5 3.5v13h14v-13|M5 7.5h14M5 11.5h14|M12 16.5v4','calc_click'],
+['Book a home visit','/book-measurement-visit','M4 5h16v15H4z|M4 9h16|M8 3v4M16 3v4','book_visit_click'],
+['Directions to showroom','https://maps.google.com/?cid=15455004881773516316','M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z|M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5','directions_click']];
+const mn=document.createElement('div');mn.className='cfx-m';mn.hidden=true;mn.setAttribute('role','menu');mn.setAttribute('aria-label','How would you like to reach us?');
+mn.innerHTML='<p class="cfx-t">How can we help?</p>'+MI.map(m=>'<a role="menuitem" href="'+m[1]+'" data-ev="'+m[3]+'"'+(m[1].startsWith('http')?' target="_blank" rel="noopener"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="'+(m[4]||'currentColor')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+m[2].split('|').map(d=>'<path d="'+d+'"/>').join('')+'</svg><span>'+m[0]+'</span></a>').join('');
+document.body.append(btn,mn,p);
+const menuOpen=v=>{mn.hidden=!v;btn.classList.toggle('on',v);btn.setAttribute('aria-expanded',String(v));if(v){p.hidden=true;mn.querySelector('a').focus({preventScroll:true})}};
+mn.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;ev('contact_menu',{option:a.textContent});if(a.getAttribute('href')==='#chat'){e.preventDefault();menuOpen(false);open()}else menuOpen(false)});
+document.addEventListener('click',e=>{if(!mn.hidden&&!mn.contains(e.target)&&!btn.contains(e.target))menuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mn.hidden){menuOpen(false);btn.focus()}});
 const log=p.querySelector('.cfc-log'),inp=p.querySelector('input');
 
 function lift(){ /* keep the button above bottom bars (phone quick-action bars) */
   let off=0;for(const el of document.querySelectorAll('.abar,.bnav,.mbar')){const cs=getComputedStyle(el);if(cs.display!=='none'&&cs.visibility!=='hidden'&&cs.position==='fixed'&&!el.hidden){off=Math.max(off,el.getBoundingClientRect().height)}}
   btn.style.bottom=off?`calc(${Math.round(off)+14}px)`:'';btn.style.left='';btn.style.right='';
-  if(matchMedia('(max-width:720px)').matches){let top=0;for(const el of document.querySelectorAll('.cfab')){const cs=getComputedStyle(el);if(cs.display!=='none'&&cs.position==='fixed'){const r=el.getBoundingClientRect();if(r.right>innerWidth/2)top=top?Math.min(top,r.top):r.top}}
-    if(top){btn.style.left='auto';btn.style.right='calc(21px + env(safe-area-inset-right,0px))';btn.style.bottom=Math.round(innerHeight-top+10)+'px'}}
+  mn.style.bottom=off?`calc(${Math.round(off)+84}px)`:'';
 }
 lift();addEventListener('resize',lift);let lq=0;addEventListener('scroll',()=>{if(!lq){lq=1;requestAnimationFrame(()=>{lq=0;lift()})}},{passive:true});addEventListener('load',lift);
 
@@ -233,7 +259,14 @@ function open(){loadIdx();p.hidden=false;btn.hidden=true;btn.setAttribute('aria-
   if(!started){started=true;add('cfc-b','Hello! Welcome to Cube Furnishing, Vadodara. How can we help you today? Tap a topic below or type your question.');chips(menu());}
   setTimeout(()=>{if(matchMedia('(min-width:721px)').matches)inp.focus()},50)}
 function close(){p.hidden=true;btn.hidden=false;btn.setAttribute('aria-expanded','false');btn.focus()}
-btn.onclick=open;p.querySelector('.cfc-x').onclick=close;
+btn.onclick=()=>menuOpen(mn.hidden);p.querySelector('.cfc-x').onclick=close;
 p.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 p.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value='';add('cfc-u',q);setTimeout(()=>answer(q),150)});
 })();
+/* product pages: "Add to enquiry list" (the list is sent from the home page enquiry form) */
+(()=>{const m=location.pathname.match(/^\/products\/([a-z0-9-]+?)(?:\.html)?$/),row=document.querySelector('.info .row');if(!m||!row||!document.querySelector('.info h1'))return;const slug=m[1];
+const get=()=>{try{return JSON.parse(localStorage.getItem('cube-list')||'[]')}catch(e){return[]}},put=l=>{try{localStorage.setItem('cube-list',JSON.stringify(l))}catch(e){}};
+const b=document.createElement('button');b.type='button';b.className='btn ghost';const v=document.createElement('a');v.href='/#visit';v.className='btn ghost';
+const draw=()=>{const l=get(),on=l.includes(slug);b.textContent=on?'On your enquiry list ✓':'Add to enquiry list';b.setAttribute('aria-pressed',String(on));v.textContent='Send my list ('+l.length+')';v.hidden=!l.length};
+b.onclick=()=>{let l=get();l=l.includes(slug)?l.filter(s=>s!==slug):[...l,slug];put(l);draw();try{window.gtag&&gtag('event','add_to_list',{product:document.querySelector('.info h1').textContent})}catch(e){}};
+row.children[0].after(b,v);draw()})();

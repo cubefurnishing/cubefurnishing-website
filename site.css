@@ -91,3 +91,7 @@ footer .legal{font-size:.85rem;opacity:.85;margin-top:6px}
 .steps li a{color:var(--peacock);font-weight:600;font-size:.92rem}
 @media(max-width:900px){.steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.steps ol{grid-template-columns:minmax(0,1fr)}}
+
+.dzg>li[hidden]{display:none}.dzpg{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 16px}.dzpg span{font:500 .95rem var(--body);color:var(--muted);min-width:110px;text-align:center}.dzp{white-space:nowrap;padding:10px 18px;border:1px solid var(--peacock);background:var(--surface);color:var(--peacock);font:600 .95rem var(--body);border-radius:6px;cursor:pointer;min-height:44px}.dzp:hover:not(:disabled){background:var(--peacock);color:#fff}.dzp:disabled{opacity:.35;cursor:default}
+
+header nav>a,header nav .pcd summary{white-space:nowrap}@media(max-width:1080px){header nav>a[href="/areas/"],header nav>a[href="/how-to-measure"]{display:none}}
