@@ -90,27 +90,82 @@ function priceText(q){
   if(!window.CUBE)return base+' Check an estimate in seconds with our price calculators, or send your measurements on WhatsApp for an exact quote.';
   const B=window.CUBE.BLIND_TYPES,ws=qwords(q||'');let k=null;for(const w of ws)if(RK[w]){k=RK[w];if(k==='roller'&&ws.includes('printed'))k='printed';break}
   if(k){const t=B.find(x=>x[0]===k);if(t)return t[1]+' start from ₹'+t[2]+' per sq ft (fitting extra, GST 18% extra). The final price depends on the exact size and range you choose. Use the calculator for a full estimate, or send your sizes on WhatsApp.'}
-  return base+' Blinds start from (per sq ft): '+B.map(t=>t[1].replace(/ blinds.*$/i,'').replace('Roller blinds – customized printed','Printed roller')+' ₹'+t[2]).join(', ')+'. Fitting and GST are extra. For curtains, the price depends on the fabric; the curtain calculator works it out from your window size.';
+  return base+' Blinds start from (per sq ft): '+B.map(t=>(t[1].startsWith('Roller blinds –')?'Printed roller':t[1].replace(/ blinds.*$/i,''))+' ₹'+t[2]).join(', ')+'. Fitting and GST are extra. For curtains, the price depends on the fabric; the curtain calculator works it out from your window size.';
 }
 const CAT=new Set(['curtain','blind','wall','floor','mattress','sofa','net','outdoor','motor','sleepwell','design','film']);
 const ev=(n,p)=>{try{window.gtag&&gtag('event',n,p)}catch(e){}};
 const prodChips=ps=>ps.map(p=>L(p[1],'/products/'+p[0]));
+/* ---------- precise answers: product facts, FAQs from every page, follow-up questions ---------- */
+const SLUGRATE={'roller-blinds':'roller','blackout-roller-blinds':'roller','translucent-roller-blinds':'roller','sunscreen-roller-blinds':'roller','printed-roller-blinds':'printed','zebra-blinds':'zebra','wooden-blinds':'wooden','honeycomb-blinds':'honey','venetian-blinds':'venetian','aluminium-venetian-blinds':'venetian','roman-blinds':'roman','triple-shade-blinds':'triple','vertiduo-blinds':'vertiduo','chick-blinds':'chick'};
+const QSYN={cost:'price',rate:'price',rates:'price',kitna:'price',kitne:'price',kitni:'price',ketla:'price',ketlu:'price',kimat:'price',keemat:'price',bhav:'price',charges:'price',charge:'price',quote:'price',budget:'price',remote:'motorized',automatic:'motorized',alexa:'motorized',motor:'motorized',motorised:'motorized',app:'motorized',naap:'measure',measurement:'measure',visit:'measure',wash:'clean',washable:'clean',cleaning:'clean',sample:'samples',swatch:'samples',colour:'colours',color:'colours',colors:'colours',designs:'design',waterproof:'water',fit:'install',fitting:'install',lagana:'install'};
+const QSTOP=new Set('is are do does did can could will would you your we our i me my a an the of for to in on at by and or it its be have has what which how who when where why this that with from about any much many there please plz pls hai che kya ka ki ke ko se mein me vadodara baroda'.split(' '));
+const stem2=w=>{w=stem(w);return w.length>6?w.replace(/(able|ible|ing|ed|es)$/,''):w};
+const qw=q=>norm(q).trim().split(' ').map(w=>SYN[w]||w).map(w=>QSYN[w]||w).filter(w=>w&&!QSTOP.has(w)).map(stem2);
+let LASTP=null;const PAGEP=(location.pathname.match(/^\/products\/([a-z0-9-]+)/)||[])[1];
+const bySlug=s=>IDX&&IDX.p.find(p=>p[0]===s);
+function faqBest(list,words,skip){ /* list of [q,a,...]; words = question words without the product name */
+  let best=null,bs=0;for(const f of list){const fw=new Set(qw(f[0]).filter(w=>!skip.has(w)));let sc=0;for(const w of words)if(fw.has(w))sc+=w.length>3?1.2:0.8;
+    if(sc&&fw.size)sc=sc/Math.sqrt(fw.size);if(sc>bs){bs=sc;best=f}}
+  return bs>=0.55?best:null;
+}
+function rateOf(p){const k=SLUGRATE[p[0]];if(!k||!window.CUBE)return'';const t=window.CUBE.BLIND_TYPES.find(x=>x[0]===k);return t?t[1].replace('Roller blinds – customized printed','Printed roller blinds')+' start from ₹'+t[2]+' per sq ft (fitting extra, GST 18% extra).':''}
+function designText(p){if(!p[7])return'';let t=p[1]+' has '+p[7].toLocaleString('en-IN')+' designs on our website';if(p[8]&&p[8].length>1)t+=', in '+p[8].length+' groups: '+p[8].slice(0,8).map(g=>g[0]+' ('+g[1]+')').join(', ')+(p[8].length>8?' and more':'');return t+'. Tap any design to see it large and send its number on WhatsApp.'}
+function productCard(p){const parts=[p[4]];if(p[5]&&p[5].length)parts.push('• '+p[5].slice(0,5).join('\n• '));const r=rateOf(p);if(r)parts.push(r);if(p[7])parts.push(p[7].toLocaleString('en-IN')+' designs to choose from.');return parts.join('\n\n')}
+function pchips(p,q,extra){return[L('Open '+p[1],'/products/'+p[0]),...(extra||[]),L('Ask on WhatsApp',wa('I have a question about '+p[1]+(q?': '+q:'.')),1)]}
+const CATW={curtain:'curtains-drapes',parda:'curtains-drapes',blind:'blinds-shades',wallpaper:'wallpaper',mattress:'mattresses',sofa:'sofa-upholstery',floor:'flooring-carpets',flooring:'flooring-carpets',carpet:'flooring-carpets',net:'mosquito-nets-partitions',mosquito:'mosquito-nets-partitions',film:'glass-film'};
+let NDF=null;
+function nameProduct(q){
+  if(!IDX)return null;if(!NDF){NDF={};for(const p of IDX.p){p.nw=new Set(qwords(p[1]));for(const w of p.nw)NDF[w]=(NDF[w]||0)+1}}
+  const arr=qwords(q).map(w=>QSYN[w]||w),ws=new Set(arr),feat=new Set(['motorized','printed','design','kids','price']);let best=null,bs=0;
+  const cats=arr.filter(w=>['curtain','blind','wallpaper','mattress','sofa','flooring','carpet','net','film','shade'].includes(w));
+  for(const p of IDX.p){if(cats.length&&!cats.some(c=>p.nw.has(c)))continue;let m=0,rare=0,pos=99;for(const w of p.nw)if(ws.has(w)){m++;if(NDF[w]<=6&&!(feat.has(w)&&!cats.length))rare++;pos=Math.min(pos,arr.indexOf(w))}if(!rare)continue;const sc=m+rare*0.5-p.nw.size*0.05-pos*0.02;if(sc>bs){bs=sc;best=p}}
+  return best;
+}
+function faqScore(list,words,skip,qi){ /* list items: question at index qi */
+  let best=null,bs=0;for(const f of list){const fw=new Set(qw(f[qi]).filter(w=>!skip.has(w)));if(!fw.size)continue;let sc=0,m=0;for(const w of words)if(fw.has(w)){sc+=w.length>3?1.2:0.8;m++}
+    if(!m)continue;sc=sc/Math.sqrt(fw.size)*(m/Math.max(words.length,1)>=0.5?1:0.7);if(sc>bs){bs=sc;best=f}}
+  return best?{f:best,s:bs}:null;
+}
+const done=()=>{chips([{t:'More topics',topic:'hi'}]);end()};
 async function answer(q){
   await loadIdx();const c=findCode(q);
-  if(c){const p=c.list[0];c.code=c.code.replace(/^([A-Z]+)(\d)/,'$1-$2');add('cfc-b','Design '+c.code+' is in our '+c.list.map(x=>x[1]).join(' and ')+' range. Tap below to see it large, or ask for a quote on WhatsApp.');
-    chips([...c.list.map(x=>L('See design in '+x[1],'/products/'+x[0]+'?design='+encodeURIComponent(c.code))),L('Quote for design '+c.code,wa('I would like a quote for '+p[1]+', design '+c.code+'.'),1),{t:'More topics',topic:'hi'}]);
-    ev('chat_search',{chat_topic:'design_number',chat_product:p[1]});return end()}
-  let x=match(q);const sw=norm(q);
+  if(c){const p=c.list[0];c.code=c.code.replace(/^([A-Z]+)(\d)/,'$1-$2');LASTP=p;add('cfc-b','Design '+c.code+' is in our '+c.list.map(x=>x[1]).join(' and ')+' range. Tap below to see it large, or ask for a quote on WhatsApp.');
+    chips([...c.list.map(x=>L('See design in '+x[1],'/products/'+x[0]+'?design='+encodeURIComponent(c.code))),L('Quote for design '+c.code,wa('I would like a quote for '+p[1]+', design '+c.code+'.'),1)]);
+    ev('chat_search',{chat_topic:'design_number',chat_product:p[1]});return done()}
+  const sw=norm(q),words=qw(q),qs=qwords(q);
+  let x=match(q);
   const intent=['price','days','install','warranty','pay','measure','order','offer','time'].map(id=>BY[id]).find(t=>t.k.some(k=>sw.includes(' '+k+' ')));
   if(intent&&(!x||CAT.has(x.id)))x=intent;
-  let ps=findProducts(q,x&&!CAT.has(x.id)?4:12);
-  if(x&&CAT.has(x.id)&&ps.length&&ps.length<=3&&!['blinds','blind','curtains','curtain','wallpaper','mattress','sofa','flooring'].includes(norm(q).trim()))x=null;
+  const generic=['blinds','blind','curtains','curtain','wallpaper','mattress','mattresses','sofa','flooring','carpet','shades','parda'].includes(sw.trim());
+  const named=generic?null:nameProduct(q);
+  let ctx=named||LASTP||bySlug(PAGEP)||null;
+  /* drop the earlier product if the customer now talks about another kind of product */
+  if(ctx&&!named){for(const w of qs){const cw=CATW[w];if(cw&&cw!==ctx[2]&&!(cw==='glass-film'&&ctx[0].startsWith('glass')))ctx=null;if(!ctx)break}}
+  if(ctx&&!named&&x&&['time','addr','area','offer','contact','pay','hi','thanks','story','tour','commercial','order'].includes(x.id))ctx=null;
+  const own=ctx?new Set(qw(ctx[1])):new Set(),rest=words.filter(w=>!own.has(w));
+  if(ctx)LASTP=ctx;
+  const say=(t,ch,topic)=>{add('cfc-b',t);chips(ch);ev('chat_search',{chat_topic:topic,chat_product:ctx?ctx[1]:''});done()};
+  if(ctx){
+    if(named&&!rest.length){await loadRates();return say(productCard(ctx),pchips(ctx,''),'product')}
+    const fill=new Set(['price','blind','curtain','shade','total','approx','approximate','starting','start','minimum','sq','ft','feet','per','square','window','size','give','tell','know','want']);
+    if((rest.includes('price')||(x&&x.id==='price'))&&rest.every(w=>fill.has(w)||ctx.w.has(w))){await loadRates();const gm=ctx[0]==='motorized-blinds'&&IDX.g.find(g=>/motorized blinds cost/i.test(g[2]));const f=gm?[gm[2],gm[3]]:ctx[6].find(f=>/price/i.test(f[0]));const r=rateOf(ctx);
+      return say((r?r+' ':'')+(f?f[1]:'Send your sizes on WhatsApp for a quote.'),pchips(ctx,'',SLUGRATE[ctx[0]]?[CALC[1]]:ctx[2]==='curtains-drapes'?[CALC[0]]:[]),'product_price')}
+    if(ctx[7]&&rest.some(w=>['design','colours','option','pattern','choice','variety','collection'].includes(w)))return say(designText(ctx),pchips(ctx,'',[L('See the designs','/products/'+ctx[0]+'#designs')]),'product_designs');
+  }
+  const cf=ctx&&rest.length?faqScore([...ctx[6],...(ctx[5]||[]).map(t=>[t,t])],rest,own,0):null;
+  const gf=faqScore(IDX?IDX.g:[],words,new Set(),2);
+  const cs=cf?cf.s+(named?0.4:0.2):0,gs=gf?gf.s:0;
+  const keepTopic=x&&['time','addr','offer','contact','pay','hi','thanks','area','warranty'].includes(x.id);
+  if(!keepTopic&&cs>=0.75&&cs>=gs)return say(cf.f[1],pchips(ctx,q),'product_faq');
+  if(!keepTopic&&gs>=0.9){const g=gf.f;return say(g[3],[...(g[0]!=='/'?[L(g[1],g[0])]:[]),L('Ask on WhatsApp',wa(q),1)],'site_faq')}
+  if(named&&!keepTopic){await loadRates();const unknown=rest.filter(w=>!ctx.w.has(w)&&w.length>2);
+    return say((unknown.length?'I don\'t have a written answer to that for '+ctx[1]+', so please ask our team on WhatsApp. Here is what we have:\n\n':'')+productCard(ctx),pchips(ctx,q),'product')}
   if(x&&x.dyn==='price')await loadRates();
+  const ps=findProducts(q,x&&!CAT.has(x.id)?4:12);
   ev('chat_search',{chat_topic:x?x.id:(ps.length?'product':'no_answer'),chat_product:ps[0]?ps[0][1]:''});
-  if(!x&&ps.length){add('cfc-b',ps.length>1?'Here are the products that match. Tap one to see photos, designs and prices.':'Here is the matching product. Tap to see photos, designs and prices.');chips([...prodChips(ps),L('Ask on WhatsApp',wa(q),1)]);chips([{t:'More topics',topic:'hi'}]);return end()}
-  reply(x,q,ps);
+  if(!x&&ps.length){add('cfc-b',ps.length>1?'Here are the products that match. Tap one to see photos, designs and prices.':'Here is the matching product. Tap to see photos, designs and prices.');chips([...prodChips(ps),L('Ask on WhatsApp',wa(q),1)]);return done()}
+  reply(x,q,generic?[]:ps);
 }
-
 /* ---------- interface ---------- */
 const css=`.cfc-btn{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 14px;border-radius:999px;border:2px solid #fff;background:#4a1c56;color:#fff;font:700 .95rem/1.1 "Figtree","Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(36,19,41,.38)}
 .cfc-btn:hover{background:#5d2a6b}.cfc-btn:focus-visible,.cfc-p button:focus-visible,.cfc-p a:focus-visible,.cfc-p input:focus-visible{outline:3px solid #f0a35e;outline-offset:2px}
