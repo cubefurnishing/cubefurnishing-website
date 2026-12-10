@@ -10,7 +10,7 @@
   /* Blinds: [key, name, starting rate per sq ft, motor price key, pelmet allowed] */
   const BLIND_TYPES = [
     ['roller', 'Roller blinds', 80, 'm1', 1], ['printed', 'Roller blinds – customized printed', 170, 'm1', 1], ['zebra', 'Zebra blinds', 150, 'm1', 0], ['wooden', 'Wooden blinds', 250, 'm2', 0],
-    ['honey', 'Honeycomb blinds', 375, 'm2', 0], ['venetian', 'Venetian blinds', 150, '', 0], ['roman', 'Roman blinds', 360, '', 0], ['triple', 'Shangri-La (triple shade) blinds', 250, 'm1', 0], ['vertiduo', 'Vertiduo curtains', 500, 'm3', 0]];
+    ['honey', 'Honeycomb blinds', 375, 'm2', 0], ['venetian', 'Venetian blinds', 150, '', 0], ['roman', 'Roman blinds', 360, '', 0], ['triple', 'Shangri-La (triple shade) blinds', 250, 'm1', 0], ['vertiduo', 'Vertiduo blinds', 625, 'm3', 0], ['chick', 'Chick blinds', 130, '', 0]];
   const BLIND = { pelmet: 40, m1: 6500, m2: 12000, m3: 14000, ins: 250, insm: 800, min: 12, gst: 18 };
 
   const isMot = x => x.t !== 'roman' && x.o === 'motor';
