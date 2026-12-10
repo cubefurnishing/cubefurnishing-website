@@ -11,3 +11,8 @@ if(nav)nav.addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if
 sec.querySelectorAll('.dzmore').forEach(b=>b.addEventListener('click',()=>{const u=b.parentElement.querySelector('ul.cut');if(u)u.classList.remove('cut');b.hidden=true;ev('show_all_designs',{group:b.parentElement.querySelector('summary span')?.textContent||'all',page_path:location.pathname})}));
 const h=location.hash.slice(1),t=h&&document.getElementById(h);if(t&&t.classList.contains('dzgrp'))openOnly(t,true);
 })();
+(()=>{let c;try{c=new URLSearchParams(location.search).get('design')}catch(e){}if(!c)return;const k=c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const b=[...document.querySelectorAll('.dzb')].find(x=>(x.dataset.n||'').toUpperCase().replace(/[^A-Z0-9]/g,'')===k);if(!b)return;
+const g=b.closest('details');if(g){document.querySelectorAll('section.dz details.dzgrp').forEach(x=>{if(x!==g)x.open=false});g.open=true}
+const u=b.closest('ul.cut');if(u){u.classList.remove('cut');const m=u.parentElement.querySelector('.dzmore');if(m)m.hidden=true}
+b.style.outline='3px solid #f0a35e';b.style.outlineOffset='2px';setTimeout(()=>{b.scrollIntoView({block:'center'});if(b.dataset.full)b.click()},300)})();
