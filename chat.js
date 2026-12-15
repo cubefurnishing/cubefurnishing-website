@@ -67,7 +67,7 @@ function match(q){
 
 /* ---------- product and design-number search (index loaded on first use) ---------- */
 let IDX=null,IDXP=null,DF={};
-const SYN={parda:'curtains',pardaa:'curtains',parde:'curtains',pardo:'curtains',pardas:'curtains',jali:'net',jaali:'net',gadda:'mattress',gadde:'mattress',godadu:'mattress',chik:'chick',chiks:'chick',ganpati:'ganesh',ganesha:'ganesh',bhagwan:'god',bhagvan:'god',puja:'pooja',temple:'mandir',kids:'kids',children:'kids',child:'kids',baby:'kids',bachcha:'kids',window:'window',shangrila:'triple',shangri:'triple',motorised:'motorized',automatic:'motorized',remote:'motorized',wall:'wallpaper',frosted:'film',sticker:'film'};
+const SYN={skirting:'accessories',coving:'accessories',nosing:'accessories',capping:'accessories',welding:'accessories',parda:'curtains',pardaa:'curtains',parde:'curtains',pardo:'curtains',pardas:'curtains',jali:'net',jaali:'net',gadda:'mattress',gadde:'mattress',godadu:'mattress',chik:'chick',chiks:'chick',ganpati:'ganesh',ganesha:'ganesh',bhagwan:'god',bhagvan:'god',puja:'pooja',temple:'mandir',kids:'kids',children:'kids',child:'kids',baby:'kids',bachcha:'kids',window:'window',shangrila:'triple',shangri:'triple',motorised:'motorized',automatic:'motorized',remote:'motorized',wall:'wallpaper',frosted:'film',sticker:'film'};
 const SKIP=new Set('the and for you your have want need with show see what which price rate cost kitna kitne ketla how much near shop best good some any please plz pls need chahiye joie joiye hai che chhe mujhe mane for give send tell about can are this that there here from vadodara baroda offer discount sale visit home time days day install installation fitting order online payment showroom address location contact call number warranty guarantee much rate rates cost charges quote estimate do have'.split(' '));
 function loadIdx(){if(!IDXP)IDXP=fetch('/chat-index.json').then(r=>r.json()).then(j=>{IDX=j;for(const p of j.p){p.w=new Set(p[3].split(' ').map(stem));for(const w of p.w)DF[w]=(DF[w]||0)+1}}).catch(()=>{IDXP=null});return IDXP||Promise.resolve()}
 const stem=w=>w.length>4&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
@@ -120,7 +120,7 @@ function nameProduct(q){
   if(!IDX)return null;if(!NDF){NDF={};for(const p of IDX.p){p.nw=new Set(qwords(p[1]));for(const w of p.nw)NDF[w]=(NDF[w]||0)+1}}
   const arr=qwords(q).map(w=>QSYN[w]||w),ws=new Set(arr),feat=new Set(['motorized','printed','design','kids','price']);let best=null,bs=0;
   const cats=arr.filter(w=>['curtain','blind','wallpaper','mattress','sofa','flooring','carpet','net','film','shade'].includes(w));
-  for(const p of IDX.p){if(cats.length&&!cats.some(c=>p.nw.has(c)))continue;let m=0,rare=0,pos=99;for(const w of p.nw)if(ws.has(w)){m++;if(NDF[w]<=6&&!(feat.has(w)&&!cats.length))rare++;pos=Math.min(pos,arr.indexOf(w))}if(!rare)continue;const sc=m+rare*0.5-p.nw.size*0.05-pos*0.02;if(sc>bs){bs=sc;best=p}}
+  for(const p of IDX.p){if(cats.length&&!cats.some(c=>p.nw.has(c)))continue;let m=0,rare=0,pos=99;for(const w of p.nw)if(ws.has(w)){m++;if(NDF[w]<=6&&!(feat.has(w)&&!cats.length))rare+=NDF[w]==1?1.2:1;pos=Math.min(pos,arr.indexOf(w))}if(!rare)continue;const sc=m+rare*0.5-p.nw.size*0.05-pos*0.02;if(sc>bs){bs=sc;best=p}}
   return best;
 }
 function faqScore(list,words,skip,qi){ /* list items: question at index qi */
