@@ -131,7 +131,7 @@ function faqScore(list,words,skip,qi){ /* list items: question at index qi */
 const done=()=>{chips([{t:'More topics',topic:'hi'}]);end()};
 async function answer(q){
   await loadIdx();const c=findCode(q);
-  if(c){const p=c.list[0];c.code=c.code.replace(/^([A-Z]+)(\d)/,'$1-$2');LASTP=p;add('cfc-b','Design '+c.code+' is in our '+c.list.map(x=>x[1]).join(' and ')+' range. Tap below to see it large, or ask for a quote on WhatsApp.');
+  if(c){const p=c.list[0];c.code=/^FL[A-Z]{2}\d/.test(c.code)?c.code.replace(/^FL([A-Z]{2})(\d+)$/,'FL-$1-$2'):c.code.replace(/^([A-Z]+)(\d)/,'$1-$2');LASTP=p;add('cfc-b','Design '+c.code+' is in our '+c.list.map(x=>x[1]).join(' and ')+' range. Tap below to see it large, or ask for a quote on WhatsApp.');
     chips([...c.list.map(x=>L('See design in '+x[1],'/products/'+x[0]+'?design='+encodeURIComponent(c.code))),L('Quote for design '+c.code,wa('I would like a quote for '+p[1]+', design '+c.code+'.'),1)]);
     ev('chat_search',{chat_topic:'design_number',chat_product:p[1]});return done()}
   const sw=norm(q),words=qw(q),qs=qwords(q);
