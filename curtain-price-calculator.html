@@ -48,6 +48,8 @@
 .mbar{display:none}
 @media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}.slip{position:static;scroll-margin-top:12px}.mbar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--band);color:var(--onm);border-top:3px solid var(--accent);box-shadow:0 -8px 24px rgba(36,19,41,.25);transition:transform .2s}.mbar.off{transform:translateY(110%)}.mbar .mt{display:grid;color:inherit;text-decoration:none;min-width:0}.mbar small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#f39a5b;font-weight:600}.mbar b{font:700 1.3rem/1.15 var(--display);color:var(--onb);white-space:nowrap}.mbar .btn{background:var(--accent);border-color:var(--accent);color:#fff;min-height:48px;padding:0 16px;white-space:nowrap;font-size:.95rem}body{padding-bottom:84px}}@media(max-width:400px){.mbar .hs{display:none}.mbar b{font-size:1.12rem}.mbar .btn{padding:0 14px}}
 @media(max-width:520px){.f3{grid-template-columns:repeat(2,minmax(0,1fr))}.f3 .fld:last-child{grid-column:1/-1}}
+/* phone: big, even option buttons with a tick on the chosen one */
+@media(max-width:600px){.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.seg button{min-height:54px;padding:6px 8px;font-size:1rem;line-height:1.2;border-radius:6px;touch-action:manipulation}.seg button:last-child:nth-child(odd){grid-column:1/-1}.seg button[aria-pressed=true]::before{content:"✓ "}.fld input{min-height:52px;font-size:16px}.sz .htm{margin-bottom:12px}body.picking .cfc-btn{visibility:hidden}}
 </style>
 </head><body>
 <a class="offer" href="https://wa.me/919727596969?text=Hello%20Cube%20Furnishing%2C%20I%20would%20like%20to%20know%20about%20the%20up%20to%2050%25%20home%20furnishing%20offer." style="display:block;background:#e2531f;color:#fff;text-align:center;font-family:inherit;font-size:.92rem;line-height:1.4;font-weight:600;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));text-decoration:none"><span style="background:#fff;color:#b93e0b;border-radius:3px;padding:1px 7px;margin-right:8px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase">Offer</span>Up to 50% off on full home furnishing, with free home delivery <span style="text-decoration:underline;text-underline-offset:3px;white-space:nowrap">Ask on WhatsApp</span></a>
@@ -123,7 +125,7 @@ function draw(){
    ${x.t!=='roman'?`<div class="fld"><span class="lb">Style</span>${seg(i,'s',ST,sty(x)[0])}</div>`:''}
    ${x.t!=='roman'?`<div class="fld"><span class="lb">Operation</span>${seg(i,'o',[['manual','Manual'],['motor','Motorized']],x.o||'manual')}</div>`:''}
    ${isMot(x)?`<div class="motor"><b>Motorized curtain – motor details</b><p class="mp">One motor per window. Motor and remote from <strong>₹8,000</strong></p><ul><li>Control by <strong>remote, mobile app, Wi-Fi and Alexa voice</strong></li><li><strong>5-wire</strong> motor</li><li><strong>Made in India</strong></li><li><strong>5-year warranty</strong> on the motor</li></ul><p class="mf">The final motor price depends on the model you choose. We confirm it at the measurement visit.</p></div>`:''}
-   <div class="fld"><span class="lb">Lining (Astar)</span>${seg(i,'l',[['','No lining'],['satin','Satin'],['blackout','Blackout 80–90%'],['blackout100','Blackout 100%']],x.l)}</div>
+   <div class="fld"><span class="lb">Lining (Astar)</span>${seg(i,'l',[['','No lining'],['satin','Satin'],['blackout','Blackout <span style="white-space:nowrap">80–90%</span>'],['blackout100','Blackout 100%']],x.l)}</div>
    <div class="wt"><span>Window ${i+1} price</span><b id="wp${i}">–</b></div>
   </div>`).join('');
   calc();
@@ -150,5 +152,7 @@ draw();
 try{new IntersectionObserver(es=>{for(const e of es)$('mbar').classList.toggle('off',e.isIntersecting)}).observe($('est'))}catch(e){}
 }
 </script>
+<script>/* phone: keep the round call button away from the option buttons while choosing */
+try{new IntersectionObserver(e=>document.body.classList.toggle('picking',e[e.length-1].isIntersecting),{rootMargin:'0px 0px -25% 0px'}).observe(document.getElementById('wins'))}catch(e){}</script>
 <script src="/chat.js" defer></script>
 </body></html>
