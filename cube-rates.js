@@ -21,22 +21,25 @@
   const isMot = x => x.t !== 'roman' && x.o === 'motor';
 
   /* x = {w, h, p (fabric ₹/m), t: 'curtain'|'roman', s: style key, o: 'manual'|'motor', l: ''|'satin'|'blackout'|'blackout100'}
-     → total ₹, or 0 if not enough data. Same steps as the Cube Quote app; delivery and GST are not included. */
+     → {total, fabric, lining, make (stitching and channel), motor, fit, m (metres), parts, ft}, or null if not enough data.
+     Same steps as the Cube Quote app; delivery and GST are not included. */
   const up = v => Math.ceil(v - 1e-9);
   const up5 = v => up(Math.round(v * 1e4) / 1e4 * 20) / 20;   // next 0.05 metre
-  function curtainPrice(x) {
-    const R = CURTAIN, w = num(x.w), h = num(x.h), p = num(x.p); if (!w || !h || !p) return 0;
+  function curtainBreakup(x) {
+    const R = CURTAIN, w = num(x.w), h = num(x.h), p = num(x.p); if (!w || !h || !p) return null;
+    const done = o => (o.total = o.fabric + o.lining + o.make + o.motor + o.fit, o);
     const r = Math.round, ft = up(r(w / 12 * 100) / 100), astar = R[x.l] || 0;
     if (x.t === 'roman') {
       const parts = up(w / 48), m = up5(parts * Math.floor((h + 30) / 39.36 * 100 + 1e-9) / 100);
-      return r(m * p) + r(m * astar) + ft * R.romanChannel + r(r(w * h / 144 * 100) / 100 * R.romanStitch) + R.fit;
+      return done({ m, parts, ft, fabric: r(m * p), lining: r(m * astar), make: ft * R.romanChannel + r(r(w * h / 144 * 100) / 100 * R.romanStitch), motor: 0, fit: R.fit });
     }
     const arabian = x.s === 'arabian' || x.s === 'arabianu', parts = up(w / (x.s === '2pleat' ? 30 : 20)), m = up5((h + 12) / 39.36 * parts);
-    const track = isMot(x) ? ft * (arabian ? R.motorArabian : R.motorOther) + R.motor
+    const track = isMot(x) ? ft * (arabian ? R.motorArabian : R.motorOther)
       : ft * R.channel + (arabian ? (parts * 10 + 4) * R.threadRunner : (parts * 5 + 4) * R.runner) + 2 * R.endCap + up(w / 24) * R.bracket + R.making;
     const hang = w <= 96 ? R.hangSmall : w <= 192 ? R.hangMedium : R.hangLarge;
-    return r(m * p) + r(m * astar) + track + parts * (x.s === 'arabianu' ? R.stitchArabianU : R.stitch) + hang + (isMot(x) ? R.fitMotor : R.fit);
+    return done({ m, parts, ft, fabric: r(m * p), lining: r(m * astar), make: track + parts * (x.s === 'arabianu' ? R.stitchArabianU : R.stitch), motor: isMot(x) ? R.motor : 0, fit: hang + (isMot(x) ? R.fitMotor : R.fit) });
   }
+  const curtainPrice = x => { const b = curtainBreakup(x); return b ? b.total : 0; };
 
   const blindType = k => BLIND_TYPES.find(t => t[0] === k) || BLIND_TYPES[0];
   const edited = v => v !== undefined && v !== null && v !== '';
@@ -51,5 +54,5 @@
     return { ty, mot, pl, sq, rate, blind, pel, motor, fit, tot: blind + pel + motor + fit };
   }
 
-  window.CUBE = { CURTAIN, CURTAIN_STYLES, BLIND_TYPES, BLIND, curtainPrice, blindPrice, blindType, isCurtainMotor: isMot };
+  window.CUBE = { CURTAIN, CURTAIN_STYLES, curtainBreakup, BLIND_TYPES, BLIND, curtainPrice, blindPrice, blindType, isCurtainMotor: isMot };
 })();
