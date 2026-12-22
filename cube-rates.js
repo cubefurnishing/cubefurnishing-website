@@ -4,8 +4,13 @@
 (function () {
   const num = v => { const x = parseFloat(v); return isFinite(x) && x > 0 ? x : 0; };
 
-  /* Curtains and fabric Roman blinds (same as the Cube Quote app; Roman height allowance as on the website) */
-  const CURTAIN = { fw: 54, full: 2.7, sa: 100, bo: 180, st: 300, ins: 250, rs: 150, rpw: 48, rha: 14, hem: 12, stm: 650, motor: 6000, insm: 1000 };
+  /* Curtains and fabric Roman blinds: same rates as the Cube Quote app 10.9 (₹).
+     channel, runners, end cap, bracket, making = manual track; motorArabian / motorOther = complete motorized channel per running ft */
+  const CURTAIN = { satin: 100, blackout: 180, blackout100: 300, channel: 45, threadRunner: 10, runner: 5, endCap: 10, bracket: 15, making: 100,
+    motorArabian: 550, motorOther: 500, motor: 8000, stitch: 200, stitchArabianU: 350, romanStitch: 90, romanChannel: 250,
+    hangSmall: 100, hangMedium: 200, hangLarge: 300, fit: 250, fitMotor: 800 };
+  /* Curtain styles: [key, name] */
+  const CURTAIN_STYLES = [['3pleat', '3 Pleat'], ['2pleat', '2 Pleat'], ['box', 'Box Pleat'], ['arabian', 'Arabian V'], ['arabianu', 'Arabian U']];
 
   /* Blinds: [key, name, starting rate per sq ft, motor price key, pelmet allowed] */
   const BLIND_TYPES = [
@@ -15,15 +20,22 @@
 
   const isMot = x => x.t !== 'roman' && x.o === 'motor';
 
-  /* x = {w, h, p (fabric ₹/m), t: 'curtain'|'roman', o: 'manual'|'motor', l: ''|'satin'|'blackout'} → total ₹, or 0 if not enough data */
+  /* x = {w, h, p (fabric ₹/m), t: 'curtain'|'roman', s: style key, o: 'manual'|'motor', l: ''|'satin'|'blackout'|'blackout100'}
+     → total ₹, or 0 if not enough data. Same steps as the Cube Quote app; delivery and GST are not included. */
+  const up = v => Math.ceil(v - 1e-9);
+  const up5 = v => up(Math.round(v * 1e4) / 1e4 * 20) / 20;   // next 0.05 metre
   function curtainPrice(x) {
     const R = CURTAIN, w = num(x.w), h = num(x.h), p = num(x.p); if (!w || !h || !p) return 0;
-    let panels, cut, make;
-    if (x.t === 'roman') { panels = Math.ceil(w / R.rpw); cut = panels * (h + R.rha); make = Math.ceil(w * h / 144) * R.rs; }
-    else { panels = Math.ceil(w * R.full / R.fw); cut = panels * (h + R.hem); make = Math.ceil(w / 12) * (isMot(x) ? R.stm : R.st); }
-    const m = Math.ceil(cut * 0.0254 * 2) / 2;
-    const lin = x.l === 'satin' ? m * R.sa : x.l === 'blackout' ? m * R.bo : 0;
-    return m * p + lin + make + (isMot(x) ? R.motor + R.insm : R.ins);
+    const r = Math.round, ft = up(r(w / 12 * 100) / 100), astar = R[x.l] || 0;
+    if (x.t === 'roman') {
+      const parts = up(w / 48), m = up5(parts * Math.floor((h + 30) / 39.36 * 100 + 1e-9) / 100);
+      return r(m * p) + r(m * astar) + ft * R.romanChannel + r(r(w * h / 144 * 100) / 100 * R.romanStitch) + R.fit;
+    }
+    const arabian = x.s === 'arabian' || x.s === 'arabianu', parts = up(w / (x.s === '2pleat' ? 30 : 20)), m = up5((h + 12) / 39.36 * parts);
+    const track = isMot(x) ? ft * (arabian ? R.motorArabian : R.motorOther) + R.motor
+      : ft * R.channel + (arabian ? (parts * 10 + 4) * R.threadRunner : (parts * 5 + 4) * R.runner) + 2 * R.endCap + up(w / 24) * R.bracket + R.making;
+    const hang = w <= 96 ? R.hangSmall : w <= 192 ? R.hangMedium : R.hangLarge;
+    return r(m * p) + r(m * astar) + track + parts * (x.s === 'arabianu' ? R.stitchArabianU : R.stitch) + hang + (isMot(x) ? R.fitMotor : R.fit);
   }
 
   const blindType = k => BLIND_TYPES.find(t => t[0] === k) || BLIND_TYPES[0];
@@ -39,5 +51,5 @@
     return { ty, mot, pl, sq, rate, blind, pel, motor, fit, tot: blind + pel + motor + fit };
   }
 
-  window.CUBE = { CURTAIN, BLIND_TYPES, BLIND, curtainPrice, blindPrice, blindType, isCurtainMotor: isMot };
+  window.CUBE = { CURTAIN, CURTAIN_STYLES, BLIND_TYPES, BLIND, curtainPrice, blindPrice, blindType, isCurtainMotor: isMot };
 })();
