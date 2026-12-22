@@ -121,8 +121,7 @@ function draw(){
     <div class="fld"><label for="h${i}">Height (inches)</label><input id="h${i}" type="number" inputmode="decimal" min="0" data-i="${i}" data-k="h" value="${x.h}" placeholder="e.g. 84"></div>
     <div class="fld"><label for="p${i}">Fabric price (₹ per metre)</label><input id="p${i}" type="number" inputmode="decimal" min="0" data-i="${i}" data-k="p" value="${x.p}" placeholder="e.g. 350"></div>
    </div>
-   <div class="fld"><span class="lb">Type</span>${seg(i,'t',[['curtain','Curtain'],['roman','Roman blind']],x.t)}</div>
-   ${x.t!=='roman'?`<div class="fld"><span class="lb">Style</span>${seg(i,'s',ST,sty(x)[0])}</div>`:''}
+   <div class="fld"><span class="lb">Style</span>${seg(i,'s',[...ST,['roman','Roman blind']],x.t==='roman'?'roman':sty(x)[0])}</div>
    ${x.t!=='roman'?`<div class="fld"><span class="lb">Operation</span>${seg(i,'o',[['manual','Manual'],['motor','Motorized']],x.o||'manual')}</div>`:''}
    ${isMot(x)?`<div class="motor"><b>Motorized curtain – motor details</b><p class="mp">One motor per window. Motor and remote from <strong>₹8,000</strong></p><ul><li>Control by <strong>remote, mobile app, Wi-Fi and Alexa voice</strong></li><li><strong>5-wire</strong> motor</li><li><strong>Made in India</strong></li><li><strong>5-year warranty</strong> on the motor</li></ul><p class="mf">The final motor price depends on the model you choose. We confirm it at the measurement visit.</p></div>`:''}
    <div class="fld"><span class="lb">Lining (Astar)</span>${seg(i,'l',[['','No lining'],['satin','Satin'],['blackout','Blackout <span style="white-space:nowrap">80–90%</span>'],['blackout100','Blackout 100%']],x.l)}</div>
@@ -144,7 +143,7 @@ function calc(){
 }
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k==null)return;const x=W[+t.dataset.i];if(!x)return;x[t.dataset.k]=t.value;calc();save()});
 $('wins').addEventListener('click',e=>{
-  const s=e.target.closest('[data-s]');if(s){W[+s.dataset.i][s.dataset.s]=s.dataset.v;if(s.dataset.s!=='l'){draw()}else{for(const b of s.parentNode.children)b.setAttribute('aria-pressed',b===s);calc()}save();return}
+  const s=e.target.closest('[data-s]');if(s){const x=W[+s.dataset.i],v=s.dataset.v;if(s.dataset.s==='s'){x.t=v==='roman'?'roman':'curtain';if(v!=='roman')x.s=v}else x[s.dataset.s]=v;if(s.dataset.s!=='l'){draw()}else{for(const b of s.parentNode.children)b.setAttribute('aria-pressed',b===s);calc()}save();return}
   const d=e.target.closest('[data-del]');if(d){W.splice(+d.dataset.del,1);draw();save()}
 });
 $('add').addEventListener('click',()=>{const last=W[W.length-1]||{};W.push({w:'',h:'',p:last.p||'',t:last.t||'curtain',s:last.s||'3pleat',o:last.o||'manual',l:last.l||''});draw();save();$('w'+(W.length-1)).focus()});
