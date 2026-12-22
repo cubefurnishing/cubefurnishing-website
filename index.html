@@ -100,7 +100,7 @@ h1{font-size:clamp(2rem,4.8vw,3.5rem)}
 .cat:hover h3{color:var(--peacock)}
 .pic{position:relative;overflow:hidden;background:var(--line);max-width:100%}
 .pic canvas,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.pic img{opacity:0;transition:opacity .3s}.pic img.ok{opacity:1}
+.pic img{opacity:0;transition:opacity .15s}.pic img.now{transition:none}.pic img.ok{opacity:1}
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:26px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-block:4px;margin-top:18px;scrollbar-width:thin}
 .tab{flex:none;border:1px solid var(--line);background:transparent;color:var(--fg);font:500 .92rem var(--body);padding:9px 14px;cursor:pointer;border-radius:2px;min-height:42px}
@@ -515,9 +515,9 @@ function draw(cv,art,seed){const W=cv.width=480,H=cv.height=360,x=cv.getContext(
  case'court':for(let i=0;i<W;i+=30){x.fillStyle=shade(col,(R()-.5)*.14);x.fillRect(i,0,29,H)}x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.arc(W/2,H/2,74,0,7);x.moveTo(W/2,0);x.lineTo(W/2,H);x.strokeRect(20,20,W-40,H-40);x.stroke();break;
  }}
 const CATART=['curtain:#4a1c56','slat:#8a5a33','damask:#6e2b2b','sofa:#6d7f63','mat:#3a5a8c','plank:#8f5f36','rain:#3f7d86','vert:#9aa0a3',"rain:#6f9aa0"];
-function pic(el,art,seed,src,label){const c=document.createElement('canvas');draw(c,art,seed);c.setAttribute('aria-hidden','true');el.prepend(c);
- const note=document.createElement('span');note.className='note';note.textContent='Illustration';el.append(note);
- if(!src)return;const i=new Image();i.alt=label;i.loading='lazy';i.onload=()=>{i.classList.add('ok');note.remove()};i.onerror=()=>i.remove();i.src=src;c.after(i)}
+const sketch=(el,art,seed)=>{if(el.querySelector('canvas'))return;const c=document.createElement('canvas');draw(c,art,seed);c.setAttribute('aria-hidden','true');el.prepend(c);const n=document.createElement('span');n.className='note';n.textContent='Illustration';el.append(n)};
+/* Show only the real photo. The drawn sketch is a fallback for a photo that cannot load. */
+function pic(el,art,seed,src,label,eager){if(!src){sketch(el,art,seed);return}const i=new Image();i.alt=label;i.loading=eager?'eager':'lazy';i.decoding='async';i.onload=()=>i.classList.add('ok');i.onerror=()=>{i.remove();sketch(el,art,seed)};i.src=src;if(i.complete&&i.naturalWidth)i.classList.add('ok','now');el.prepend(i)}
 
 const $=s=>document.querySelector(s);let cat=0,pg=1,lastKey='',list=[];const PER=6;
 try{list=JSON.parse(localStorage.getItem('cube-list')||'[]').filter(s=>P.some(p=>p.slug===s))}catch(e){}
@@ -527,7 +527,9 @@ const own=p=>{const s=SIM[p.slug];return s&&s.endsWith('-photo')?s:0};const src=
 CATS.forEach((c,i)=>{const b=document.createElement('button');b.className='cat';b.type='button';b.innerHTML=`<div class="pic"></div><div class="t"><h3>${c[1]}</h3><small>${P.filter(p=>p.c===i).length} products. ${c[3]}</small></div>`;
  pic(b.querySelector('.pic'),CATART[i],c[0],tb(i===6?IMG+'blinds/monsoon-pvc-blinds-photo.jpg':i===7?IMG+'gbp-pleated-mosquito-net.jpg':i===8?IMG+'gbp-pvc-strip-curtain.jpg':'images/category-'+({0:'curtains',1:'blinds',2:'wallpaper',3:'sofa',4:'mattress',5:'flooring'})[i]+'.jpg'),c[1]);
  b.onclick=()=>{setCat(i);$('#products').scrollIntoView()};$('#cats')&&$('#cats').append(b)});
-function tabs(){const t=$('#tabs');t.innerHTML='';[...CATS.map((c,i)=>[i,c[1],P.filter(p=>p.c===i).length])].forEach(([i,n,k])=>{const b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('aria-pressed',i===cat&&!$('#q').value.trim());b.innerHTML=`${n}<em>${k}</em>`;b.onclick=()=>setCat(i);t.append(b);})}
+function tabs(){const t=$('#tabs');t.innerHTML='';[...CATS.map((c,i)=>[i,c[1],P.filter(p=>p.c===i).length])].forEach(([i,n,k])=>{const b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('aria-pressed',i===cat&&!$('#q').value.trim());b.innerHTML=`${n}<em>${k}</em>`;b.onclick=()=>setCat(i);b.onpointerenter=b.ontouchstart=b.onfocus=()=>warm(i);t.append(b);})}
+const warmed={},warm=i=>{if(warmed[i])return;warmed[i]=1;P.filter(p=>p.c===i).slice(0,PER).forEach(p=>{const m=new Image();m.decoding='async';m.src=tb(src(p));(warmed.k=warmed.k||[]).push(m)})};
+addEventListener('load',()=>{const n=navigator.connection;if(n&&(n.saveData||/2g/.test(n.effectiveType||'')))return;let k=0;const go=()=>{if(k<CATS.length){warm(k++);setTimeout(go,250)}};setTimeout(go,1500)});
 function setCat(i){cat=i;pg=1;$('#q').value=$('#hq').value='';const dq=$('#dq');if(dq)dq.value='';try{history.replaceState(null,'','#'+CATS[i][0])}catch(e){}tabs();render()}
 const addLabel=p=>list.includes(p.slug)?'On your list ✓':'Add to enquiry';
 let tm;function toast(t){if($('#dlg').open)return;$('#tt').textContent=t;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>{$('#toast').hidden=true},3500)}
@@ -539,7 +541,7 @@ function render(){const q=$('#q').value.trim().toLowerCase();const key=cat+'|'+q
  $('#flnote').hidden=!!q||cat!==5;$('#crumbcat').textContent=q?' / Search results':' / '+CATS[cat][1];$('#count').textContent=all?`Showing ${st+1}–${st+r.length} of ${all} ${q?'products matching “'+$('#q').value.trim()+'”':'products in '+CATS[cat][1]}`:'';pager(pages);const g=$('#grid');g.innerHTML='';
  if(!r.length){g.innerHTML='<p class="empty" style="grid-column:1/-1">No products match that search. Try a shorter word, or call us and we will help you find it.</p>'}
  r.forEach(p=>{const a=document.createElement('article');a.className='card';a.innerHTML=`<button class="pic" type="button" aria-label="View ${p.name.replace(/"/g,'')}"></button><div class="body"><small>${CATS[p.c][1]}</small><h3><a href="/products/${p.slug}">${p.name}</a></h3><p>${p.desc}</p><div class="acts"><a class="cbtn" href="/products/${p.slug}">View details</a><a class="cbtn wa" href="${WA+encodeURIComponent('Hello Cube Furnishing, I would like the price for '+p.name+'.')}" target="_blank" rel="noopener" data-w><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-right:6px"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 12 20.5a8.4 8.4 0 0 1-4-1z"/></svg>Get price</a></div></div>`;
-  pic(a.querySelector('.pic'),p.art,p.slug,tb(src(p)),p.name);if(p.similar&&!p.similar.startsWith('gbp-')&&!p.similar.endsWith('-photo')){const n=document.createElement('span');n.className='note';n.textContent='Similar product photo';a.querySelector('.pic').append(n)}a.querySelector('.pic').onclick=()=>open(p);a.onclick=e=>{if(!e.target.closest('a,button'))open(p)};g.append(a)})}
+  pic(a.querySelector('.pic'),p.art,p.slug,tb(src(p)),p.name,1);if(p.similar&&!p.similar.startsWith('gbp-')&&!p.similar.endsWith('-photo')){const n=document.createElement('span');n.className='note';n.textContent='Similar product photo';a.querySelector('.pic').append(n)}a.querySelector('.pic').onclick=()=>open(p);a.onclick=e=>{if(!e.target.closest('a,button'))open(p)};g.append(a)})}
 function pager(pages){const n=$('#pager');n.innerHTML='';if(pages<2)return;const go=k=>{pg=k;render();$('#products').scrollIntoView()};const mk=(t,k,lab,cur)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(lab)b.setAttribute('aria-label',lab);if(cur)b.setAttribute('aria-current','page');if(k<1||k>pages)b.disabled=true;else if(!cur)b.onclick=()=>go(k);n.append(b)};mk('‹ Prev',pg-1,'Previous page');for(let k=1;k<=pages;k++)mk(String(k),k,'Page '+k,k===pg);mk('Next ›',pg+1,'Next page')}
 let cur;function open(p){location.href='/products/'+p.slug;return;cur=p;const d=$('#dp');d.innerHTML='';pic(d,p.art,p.slug,src(p),p.name);$('#dk').textContent='Products / '+CATS[p.c][1]+' / '+p.name;$('#dt').textContent=p.name;$('#dr').textContent=p.similar&&!p.similar.startsWith('gbp-')?'Photo shows a similar product':'';$('#wa1').href=WA+encodeURIComponent('Hello Cube Furnishing, I would like a quote for '+p.name+'.');$('#dpd').textContent=p.desc;$('#pg').href='https://cubefurnishing.com/products/'+p.slug;$('#da').textContent=addLabel(p);$('#dlg').showModal()}
 $('#dc').onclick=()=>$('#dlg').close();$('#dlg').onclick=e=>{if(e.target===$('#dlg'))$('#dlg').close()};
