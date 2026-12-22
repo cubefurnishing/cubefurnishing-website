@@ -8,7 +8,7 @@
      channel, runners, end cap, bracket, making = manual track; motorArabian / motorOther = complete motorized channel per running ft */
   const CURTAIN = { satin: 100, blackout: 180, blackout100: 300, channel: 45, threadRunner: 10, runner: 5, endCap: 10, bracket: 15, making: 100,
     motorArabian: 550, motorOther: 500, motor: 8000, stitch: 200, stitchArabianU: 350, romanStitch: 90, romanChannel: 250,
-    hangSmall: 100, hangMedium: 200, hangLarge: 300, fit: 250, fitMotor: 800 };
+    hangSmall: 100, hangMedium: 200, hangLarge: 300, fit: 250, fitMotor: 800, deliveryMotor: 500 };   // deliveryMotor: shown as a note, not added to the total
   /* Curtain styles: [key, name] */
   const CURTAIN_STYLES = [['3pleat', '3 Pleat'], ['2pleat', '2 Pleat'], ['box', 'Box Pleat'], ['arabian', 'Arabian V'], ['arabianu', 'Arabian U']];
 
